@@ -168,7 +168,8 @@ current_ggplot <- function(nice_name, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size))
+          axis.text = element_text(size = axis_size),
+          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
 
   if (!is.null(title)) {
     current_plot <- current_plot +
@@ -237,7 +238,8 @@ forecast_ggplot <- function(nice_name, model, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size))
+          axis.text = element_text(size = axis_size),
+          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
   
   if (!is.null(title)) {
     forecast_plot <- forecast_plot +
@@ -306,7 +308,8 @@ delta_ggplot <- function(nice_name, model, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size))
+          axis.text = element_text(size = axis_size),
+          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
   
   if (!is.null(title)) {
     delta_plot <- delta_plot +
@@ -390,6 +393,7 @@ for (i in 1:length(main_species)) {
 
 # For this merging of plots, we are going to do it in multiple steps.
 # Each row has two plots, there is a row each for legends
+# Row 0: Names of species (plot titles)
 # Row 1: Current plots
 # Row 2: Legend for current & forecast plots
 # Row 3: Forecast plots
@@ -467,32 +471,19 @@ row_4 <- cowplot::plot_grid(plotlist = delta_plots,
                             hjust = -2,
                             rel_widths = c(0.8, 1))
 
+# Put all the rows together; futz with rel_heights until things look good in 
+# the resulting image file.
 main_plots <- cowplot::plot_grid(row_0, row_1, row_2, row_3, row_4, row_5,
                                  ncol = 1,
-                                 rel_heights = c(1, 5, 1, 5, 5, 1))
+                                 rel_heights = c(0.5, 5, 1, 5, 5, 1))
 
 # This will look terrible in RStudio, but fine in a file
 main_plots
 
-main_dist_file <- paste0(output_basename, "Figure-Distributions-2.png")
-ggsave(filename = main_dist_file,
-       plot = main_plots,
-       width = 6,
-       height = 8,
-       units = "in")
-
-# Use the list to create the multi-panel figure
-main_plots <- cowplot::plot_grid(plotlist = main_plots_list,
-                                 byrow = FALSE,
-                                 ncol = 2,
-                                 labels = "auto", 
-                                 vjust = 1,
-                                 hjust = 0)
-
 main_dist_file <- paste0(output_basename, "Figure-Distributions.png")
 ggsave(filename = main_dist_file,
        plot = main_plots,
-       width = 6,
+       width = 5,
        height = 8,
        units = "in")
 
