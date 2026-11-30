@@ -42,6 +42,18 @@ countries <- vect("data/political-boundaries/countries.shp")
 countries3 <- filter(countries, countries$adm0_a3 %in% c("USA", "CAN", "MEX"))
 states <- vect("data/political-boundaries/states.shp")  
 
+#' Make a plot with suitabilities (scale of zero to one)
+#' 
+#' @param suitability_raster SpatRaster object with suitability values
+#' @param countries SpatVector with country boundaries; should be restricted to 
+#' Canada, Mexico, and US
+#' @param states SpatVector with state boundaries
+suitability_plot <- function(suitability_raster, countries = countries,
+                             states = states) {
+  
+}
+
+# 1. Five pngs of contemporary suitability values (one png for each model)
 # Create individual suitability maps (0-1) for species of interest
 # Suitability rasters for each SDM
 sdms <- c("brt", "gam", "lasso", "maxent", "rf")
@@ -98,3 +110,5 @@ ggsave(filename = sdm_suitcl_name,
        width = 5,
        height = 5,
        units = "in")
+
+# 2. One png of ensemble contemporary suitability values

@@ -168,8 +168,9 @@ current_ggplot <- function(nice_name, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size),
-          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
+          # TODO: Add below if too much space between columns
+          # plot.margin = unit(c(0, 0, 0, 0), units = "cm"),
+          axis.text = element_text(size = axis_size))
 
   if (!is.null(title)) {
     current_plot <- current_plot +
@@ -238,8 +239,7 @@ forecast_ggplot <- function(nice_name, model, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size),
-          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
+          axis.text = element_text(size = axis_size))
   
   if (!is.null(title)) {
     forecast_plot <- forecast_plot +
@@ -308,8 +308,7 @@ delta_ggplot <- function(nice_name, model, plot_params, title = NULL,
     theme_bw() +
     theme(legend.position = legend_position,
           legend.title = element_blank(),
-          axis.text = element_text(size = axis_size),
-          plot.margin = unit(c(0, 0, 0, 0), units = "cm"))
+          axis.text = element_text(size = axis_size))
   
   if (!is.null(title)) {
     delta_plot <- delta_plot +
@@ -673,7 +672,7 @@ quarto::quarto_render(input = "templates/figs-4-distributions-supplemental.qmd",
                       output_file = "Supplemental-Figure-Distributions.pdf")
 
 # Move the file to where we want it to be
-if (file.copy(from = "Supplemental-Figure-Distributions.pdf",
+if (file.copy(from = "templates/Supplemental-Figure-Distributions.pdf",
               to = "output/manuscript/Supplemental-Figure-Distributions.pdf",
               overwrite = TRUE)) {
   invisible(file.remove("Supplemental-Figure-Distributions.pdf"))
