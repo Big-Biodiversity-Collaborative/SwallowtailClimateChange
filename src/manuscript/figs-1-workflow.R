@@ -38,9 +38,9 @@ workflow_hosts <- ih %>%
   distinct()
 
 # Grab spatial files with political boundaries
-countries <- vect("data/political-boundaries/countries.shp")
-countries3 <- filter(countries, countries$adm0_a3 %in% c("USA", "CAN", "MEX"))
-states <- vect("data/political-boundaries/states.shp")  
+gadm0 <- vect("data/political-boundaries/countries.shp")
+countries3 <- filter(gadm0, gadm0$adm0_a3 %in% c("USA", "CAN", "MEX"))
+gadm1 <- vect("data/political-boundaries/states.shp")  
 
 #' Make a plot with suitabilities (scale of zero to one)
 #' 
@@ -48,10 +48,49 @@ states <- vect("data/political-boundaries/states.shp")
 #' @param countries SpatVector with country boundaries; should be restricted to 
 #' Canada, Mexico, and US
 #' @param states SpatVector with state boundaries
-suitability_plot <- function(suitability_raster, countries = countries,
-                             states = states) {
+#' @param legend_pos legend position; defaults to "none"
+#' @param xlim, ylim limits for x- and y-axes; if provided, each should be 
+#' numeric vector of length two (min, max)
+#' 
+#' @return a ggplot object of suitability values with terrain colors
+suitability_plot <- function(suitability_raster, countries = gadm0,
+                             states = gadm1, legend_pos = "none",
+                             xlim, ylim) {
+  sdm_plot <- ggplot() +
+    geom_spatvector(data = countries, color = NA, fill = "white") +
+    geom_spatraster(data = suitability_raster, maxcell = Inf) +
+    scale_fill_gradientn(colors = terrain.colors(10), trans = "reverse",
+                         na.value = "transparent", 
+                         guide = guide_colorbar(reverse = TRUE)) +
+    geom_spatvector(data = states, color = "gray65", fill = NA) +
+    geom_spatvector(data = countries, color = "black", fill = NA) +
+    coord_sf(datum = sf::st_crs("EPSG:4326"), xlim = xlim, ylim = ylim) +
+    theme_bw() +
+    theme(axis.title = element_blank(),
+          panel.grid.major = element_blank(),
+          axis.text = element_blank(),
+          axis.ticks = element_blank(),
+          legend.position = legend_pos)
   
+  # Finish off plot, depending on whether or not we need a legend
+  if (legend_pos != "none") {
+    sdm_plot <- sdm_plot +
+      theme(legend.title = element_blank(),
+            legend.key.width = unit(0.5, "cm"),
+            legend.key.height = unit(1.25, "cm"),
+            legend.text = element_text(size = 8))
+  }
+  return(sdm_plot)
 }
+
+# Start by reading in the ensemble suitability raster, to determine map limits
+suitability_file <- paste0("output/suitabilities/", nice_name,
+                           "-current.rds")
+insect_suitability <- readRDS(file = suitability_file)
+
+# Get x and y axis limits based on the ensemble suitability raster
+xlim <- c(ext(insect_suitability)[1], ext(insect_suitability)[2])
+ylim <- c(ext(insect_suitability)[3], ext(insect_suitability)[4])
 
 # 1. Five pngs of contemporary suitability values (one png for each model)
 # Create individual suitability maps (0-1) for species of interest
@@ -62,53 +101,42 @@ sdm_names <- paste0("output/suitabilities/", nice_name, "-",
 
 for (i in 1:length(sdms)) {
   suitc <- readRDS(sdm_names[i])
-  if (i == 1) {
-    xlim <- c(ext(suitc)[1], ext(suitc)[2])
-    ylim <- c(ext(suitc)[3], ext(suitc)[4])
-  }
   suitc <- mask(suitc, countries3)
-  sdm_plot_base <- ggplot() +
-    geom_spatvector(data = countries, color = NA, fill = "white") +
-    geom_spatraster(data = suitc, maxcell = Inf) +
-    scale_fill_gradientn(colors = terrain.colors(10), trans = "reverse",
-                         na.value = "transparent", 
-                         guide = guide_colorbar(reverse = TRUE)) +
-    geom_spatvector(data = states, color = "gray65", fill = NA) +
-    geom_spatvector(data = countries, color = "black", fill = NA) +
-    coord_sf(datum = sf::st_crs("EPSG:4326"), xlim = xlim, ylim = ylim) +
-    theme_bw()
-  sdm_plot <- sdm_plot_base +
-    theme(axis.title = element_blank(),
-          legend.position = "none",
-          panel.grid.major = element_blank(),
-          axis.text = element_blank(),
-          axis.ticks = element_blank())
+  suit_plot <- suitability_plot(suitability_raster = suitc,
+                                xlim = xlim, ylim = ylim)
+  
   sdm_suitc_out <- paste0(output_basename, nice_name, "-", 
                           sdms[i], "-suitability.png")
   ggsave(filename = sdm_suitc_out,
-           plot = sdm_plot,
+           plot = suit_plot,
            width = 5,
            height = 4,
            units = "in")
+  
+  # If this is the first one, go ahead and save a version with a legend
+  if (i == 1) {
+    legend_plot <- suitability_plot(suitability_raster = suitc,
+                                    legend_pos = "right",
+                                    xlim = xlim, ylim = ylim)
+    sdm_suitcl_name <- paste0(output_basename, nice_name, 
+                              "-sdm-suitability-legend.png")
+    ggsave(filename = sdm_suitcl_name,
+           plot = legend_plot,
+           width = 5,
+           height = 5,
+           units = "in")
+  }
 }
 
-# Save one more of these maps, with a legend
-sdm_plot <- sdm_plot_base +
-  theme(axis.title = element_blank(),
-        legend.title = element_blank(),
-        legend.position = "bottom",
-        panel.grid.major = element_blank(),
-        legend.key.width = unit(2, "cm"),
-        legend.key.height = unit(0.5, "cm"),
-        axis.text = element_blank(),
-        axis.ticks = element_blank(),
-        legend.text = element_text(size = 8))
-sdm_suitcl_name <- paste0(output_basename, nice_name, 
-                          "-sdm-suitability-legend.png")
-ggsave(filename = sdm_suitcl_name,
-       plot = sdm_plot,
+# 2. One png of ensemble contemporary suitability values
+insect_suitability <- mask(insect_suitability, countries3)
+suitability_plot <- suitability_plot(suitability_raster = insect_suitability,
+                                     legend_pos = "right", xlim = xlim, 
+                                     ylim = ylim)
+ensemble_plot_name <- paste0(output_basename, nice_name, 
+                          "-sdm-ensemble-suitability.png")
+ggsave(filename = ensemble_plot_name,
+       plot = suitability_plot,
        width = 5,
        height = 5,
        units = "in")
-
-# 2. One png of ensemble contemporary suitability values
