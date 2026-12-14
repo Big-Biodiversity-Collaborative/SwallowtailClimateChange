@@ -2,6 +2,9 @@
 # Can we access this information from previously run SDMs (that are mostly 
 # stored on the HPC)?
 
+# DEPRECATED
+# If we want to use, will need to update with terra etc.
+
 require(stringr)
 require(raster)
 require(terra)

@@ -675,6 +675,6 @@ quarto::quarto_render(input = "templates/figs-4-distributions-supplemental.qmd",
 if (file.copy(from = "templates/Supplemental-Figure-Distributions.pdf",
               to = "output/manuscript/Supplemental-Figure-Distributions.pdf",
               overwrite = TRUE)) {
-  invisible(file.remove("Supplemental-Figure-Distributions.pdf"))
+  invisible(file.remove("templates/Supplemental-Figure-Distributions.pdf"))
 }
 

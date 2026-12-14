@@ -103,7 +103,7 @@ sdm_plot <- sdm_plot_base +
         axis.text = element_blank(),
         axis.ticks = element_blank(),
         legend.text = element_text(size = 8))
-sdm_suitcl_name <- paste0(output_basename, workflow_spp, 
+sdm_suitcl_name <- paste0(output_basename, nice_name, 
                           "-sdm-suitability-legend.png")
 ggsave(filename = sdm_suitcl_name,
        plot = sdm_plot,

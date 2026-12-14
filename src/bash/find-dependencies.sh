@@ -3,10 +3,13 @@
 # jcoliver@arizona.edu
 # 2023-01-18
 
+# Usage:
+# src/bash/find-dependencies.sh
+
 # Search each directory where scripts are living (not indiv, though)
 TEMPLATES=$(grep -r "require(" templates/)
 DATA=$(grep -r "require(" src/data/)
-WRAPPERS=$(grep -r "require(" src/run-indiv/)
+WRAPPERS=$(grep -r "require(" src/run-analyses/)
 MANUSCRIPT=$(grep -r "require(" src/manuscript/)
 SUMMARY=$(grep -r "require(" src/summary/)
 

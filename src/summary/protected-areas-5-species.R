@@ -3,6 +3,8 @@
 # jcoliver@arizona.edu
 # 2025-12-01
 
+# INCOMPLETE
+
 require(vegan)
 require(dplyr)
 require(terra)
